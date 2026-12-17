@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vlaganje · osebni portfelj</title>
+  <meta name="description" content="Predlog osebnega investicijskega portfelja in sledenje naložbam v živo.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Vlaganje <span class="sub">osebni portfelj</span></h1>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="profil">1. Profil</button>
+        <button class="tab" data-tab="proracun">2. Proračun</button>
+        <button class="tab" data-tab="portfelj">3. Predlog portfelja</button>
+        <button class="tab" data-tab="sledenje">4. Sledenje v živo</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="disclaimer">
+      <strong>Ni finančni nasvet.</strong> Aplikacija je izobraževalno orodje in računa približke. Davki, tečaji in cene se spreminjajo.
+      Pred odločitvijo preveri podatke pri borznem posredniku, FURS in po potrebi pri licenciranem svetovalcu. Pretekli donosi ne zagotavljajo prihodnjih.
+    </div>
+
+    <!-- PROFIL -->
+    <section id="tab-profil" class="panel active">
+      <h2>Tvoj profil</h2>
+      <p class="muted">Privzeto: 27 let, Slovenija, 2.400 € bruto, živi sam, brez najemnine. Vse spremembe se shranijo v tvoj brskalnik.</p>
+      <div class="grid">
+        <label>Starost <input type="number" id="age" min="18" max="80"></label>
+        <label>Bruto mesečna plača (€) <input type="number" id="gross" min="0" step="50"></label>
+        <label>Dodatni neto prihodki na mesec (€) <input type="number" id="extraIncome" min="0" step="10"><small>npr. povračilo za prehrano in prevoz</small></label>
+        <label>Najemnina / kredit (€) <input type="number" id="rent" min="0" step="10"></label>
+        <label>Gospodinjstvo
+          <select id="household">
+            <option value="single">Živim sam</option>
+            <option value="couple">Živim s partnerjem</option>
+            <option value="family">Družina z otroki</option>
+          </select>
+        </label>
+        <label>Trenutni prihranki na računu (€) <input type="number" id="cash" min="0" step="100"></label>
+        <label>Že investirano (€) <input type="number" id="invested" min="0" step="100"></label>
+        <label>Naložbeni horizont (let) <input type="number" id="horizon" min="1" max="50"></label>
+        <label>Odnos do tveganja
+          <select id="risk">
+            <option value="1">1 · Konservativen (padci me zelo motijo)</option>
+            <option value="2">2 · Zmeren</option>
+            <option value="3">3 · Uravnotežen</option>
+            <option value="4">4 · Rastoč (padce prenesem, mislim dolgoročno)</option>
+            <option value="5">5 · Agresiven</option>
+          </select>
+        </label>
+        <label>Stabilnost zaposlitve
+          <select id="jobStability">
+            <option value="stable">Pogodba za nedoločen čas</option>
+            <option value="medium">Za določen čas / s.p.</option>
+            <option value="unstable">Negotova</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="useInr"> Uporabim individualni naložbeni račun (INR)</label>
+        <label class="check"><input type="checkbox" id="crypto"> Dovolim manjši delež kriptovalut</label>
+      </div>
+
+      <h3>Izračun neto plače (Slovenija 2026, približek)</h3>
+      <div id="netBox" class="cards"></div>
+      <details>
+        <summary>Parametri izračuna</summary>
+        <div class="grid">
+          <label>Prispevki delojemalca (%) <input type="number" id="pContrib" step="0.1"><small>22,1 % + 1 % dolgotrajna oskrba</small></label>
+          <label>Obvezni zdravstveni prispevek (€/mes) <input type="number" id="pOzp" step="0.01"></label>
+          <label>Splošna olajšava (€/mes) <input type="number" id="pRelief" step="0.01"></label>
+        </div>
+        <p class="muted small">Mesečna lestvica akontacije = letna lestvica 2026 / 12 (16 %, 26 %, 33 %, 39 %, 50 %). Dodatna splošna olajšava za nizke dohodke ni upoštevana. Končna dohodnina se obračuna z letno odmero.</p>
+      </details>
+      <div class="actions"><button class="btn" data-goto="proracun">Naprej na proračun →</button> <button class="btn ghost" id="resetProfile">Ponastavi privzeto</button></div>
+    </section>
+
+    <!-- PRORAČUN -->
+    <section id="tab-proracun" class="panel">
+      <h2>Mesečni proračun</h2>
+      <p class="muted">Oceni svoje stroške. Privzete vrednosti so okvirne za samsko gospodinjstvo brez najemnine v Sloveniji.</p>
+      <div class="two">
+        <div>
+          <table class="tbl" id="expTable">
+            <thead><tr><th>Kategorija</th><th class="r">€ / mesec</th><th></th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><td><button class="btn small ghost" id="addExp">+ Dodaj</button></td><td class="r"><strong id="expTotal"></strong></td><td></td></tr></tfoot>
+          </table>
+        </div>
+        <div>
+          <div id="budgetCards" class="cards"></div>
+          <div id="budgetBar" class="bar"></div>
+          <div id="budgetPlan"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn" data-goto="portfelj">Naprej na predlog portfelja →</button></div>
+    </section>
+
+    <!-- PORTFELJ -->
+    <section id="tab-portfelj" class="panel">
+      <h2>Predlog portfelja</h2>
+      <div id="portfolioIntro"></div>
+      <div class="two">
+        <div><svg id="donut" viewBox="0 0 220 220" role="img" aria-label="Razdelitev portfelja"></svg></div>
+        <div>
+          <table class="tbl" id="allocTable">
+            <thead><tr><th>Naložba</th><th>Ticker</th><th class="r">Delež</th><th class="r">€ / mesec</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="muted small">Tickerji so primeri UCITS skladov, dostopnih evropskim vlagateljem (Xetra). Pri izbiri preveri TER, valuto, akumulacijo in razpoložljivost pri svojem posredniku/INR ponudniku.</p>
+          <button class="btn small" id="applyTargets">Uporabi kot ciljno razdelitev pri sledenju</button>
+        </div>
+      </div>
+
+      <h3>Projekcija (mesečno vlaganje)</h3>
+      <div class="legend" id="projLegend"></div>
+      <svg id="proj" viewBox="0 0 700 280" role="img" aria-label="Projekcija vrednosti portfelja"></svg>
+      <div id="projCards" class="cards"></div>
+      <p class="muted small">Scenariji uporabljajo nominalne letne donose (pesimističen / pričakovan / optimističen) glede na delež delnic. Realnost bo drugačna, vključno z leti velikih padcev.</p>
+
+      <h3>Na kaj paziti v Sloveniji</h3>
+      <ul class="notes" id="taxNotes"></ul>
+    </section>
+
+    <!-- SLEDENJE -->
+    <section id="tab-sledenje" class="panel">
+      <h2>Sledenje v živo</h2>
+      <div class="toolbar">
+        <span id="liveStatus" class="pill">ni osveženo</span>
+        <button class="btn small" id="refreshNow">Osveži zdaj</button>
+        <label class="inline">Samodejno vsakih
+          <select id="refreshEvery">
+            <option value="0">izklopljeno</option>
+            <option value="30">30 s</option>
+            <option value="60">60 s</option>
+            <option value="300">5 min</option>
+          </select>
+        </label>
+        <button class="btn small ghost" id="exportBtn">Izvozi JSON</button>
+        <label class="btn small ghost file">Uvozi JSON<input type="file" id="importFile" accept="application/json"></label>
+      </div>
+      <div id="summaryCards" class="cards"></div>
+
+      <table class="tbl" id="holdTable">
+        <thead><tr>
+          <th>Ticker</th><th>Vir</th><th class="r">Količina</th><th class="r">Povpr. nakup (€)</th>
+          <th class="r">Cena (€)</th><th class="r">Danes</th><th class="r">Vrednost (€)</th><th class="r">Dobiček</th><th class="r">Delež / cilj</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <form id="addHolding" class="addform">
+        <input id="hTicker" placeholder="Ticker (npr. VWCE.DE ali bitcoin)" required>
+        <select id="hSource">
+          <option value="yahoo">Borza (Yahoo)</option>
+          <option value="coingecko">Kripto (CoinGecko id)</option>
+          <option value="manual">Ročna cena</option>
+        </select>
+        <input id="hQty" type="number" step="any" placeholder="Količina" required>
+        <input id="hAvg" type="number" step="any" placeholder="Povpr. nakupna cena €">
+        <input id="hTarget" type="number" step="any" placeholder="Cilj %">
+        <button class="btn small" type="submit">Dodaj naložbo</button>
+      </form>
+
+      <div id="rebalance"></div>
+
+      <details>
+        <summary>Viri podatkov in nastavitve</summary>
+        <p class="small">Cene delnic in ETF-jev se berejo z Yahoo Finance prek javnega CORS posrednika (brskalnik jih sicer ne sme brati neposredno), kripto s CoinGecko, valutni tečaji pa z ECB prek Frankfurter. Cene so lahko zakasnjene do 15 minut.</p>
+        <label>CORS posredniki (po en na vrstico, <code>{url}</code> = naslov)
+          <textarea id="proxies" rows="3"></textarea>
+        </label>
+        <button class="btn small ghost" id="resetProxies">Privzeti posredniki</button>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap muted small">
+    Podatki ostanejo samo v tvojem brskalniku (localStorage). Ni finančni nasvet. ·
+    <a href="https://github.com/About42HotNinjas/vlaganje-portfelj">Izvorna koda</a>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
